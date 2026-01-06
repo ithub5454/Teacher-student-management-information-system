@@ -1,0 +1,228 @@
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-book"></i> Study Materials</h2>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createMaterialModal">
+                <i class="fas fa-plus"></i> Add New Material
+            </button>
+        </div>
+    </div>
+</div>
+
+{{#if error}}
+    <div class="alert alert-danger">
+        <i class="fas fa-exclamation-triangle"></i> {{error}}
+    </div>
+{{/if}}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-folder-open"></i> Your Study Materials</h5>
+            </div>
+            <div class="card-body">
+                {{#if materials}}
+                    <div class="row">
+                        {{#each materials}}
+                            <div class="col-md-6 col-lg-4 mb-4">
+                                <div class="card h-100">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <h6 class="mb-0 text-truncate">{{title}}</h6>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="deleteMaterial({{id}})">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="card-text">{{#if content}}{{content}}{{else}}<em class="text-muted">No description</em>{{/if}}</p>
+                                        
+                                        <div class="mt-3">
+                                            <small class="text-muted d-block">
+                                                <i class="fas fa-layer-group"></i> {{level_name}}
+                                            </small>
+                                            <small class="text-muted d-block">
+                                                <i class="fas fa-book"></i> {{subject_name}}
+                                            </small>
+                                            <small class="text-muted d-block">
+                                                <i class="fas fa-calendar"></i> {{formatDate created_at}}
+                                            </small>
+                                        </div>
+                                        
+                                        {{#if file_path}}
+                                            <div class="mt-3">
+                                                <a href="{{file_path}}" class="btn btn-outline-primary btn-sm" target="_blank">
+                                                    <i class="fas fa-download"></i> Download File
+                                                </a>
+                                            </div>
+                                        {{/if}}
+                                    </div>
+                                </div>
+                            </div>
+                        {{/each}}
+                    </div>
+                {{else}}
+                    <div class="text-center py-5">
+                        <i class="fas fa-book fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No study materials added yet</h5>
+                        <p class="text-muted">Add study materials to help your students learn</p>
+                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createMaterialModal">
+                            <i class="fas fa-plus"></i> Add First Material
+                        </button>
+                    </div>
+                {{/if}}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Material Modal -->
+<div class="modal fade" id="createMaterialModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-plus"></i> Add New Study Material</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="/teacher/materials" method="POST" enctype="multipart/form-data" id="createMaterialForm">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="materialTitle" class="form-label">Title *</label>
+                            <input type="text" class="form-control" id="materialTitle" name="title" required>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="materialLevel" class="form-label">Level *</label>
+                            <select class="form-select" id="materialLevel" name="level_id" required>
+                                <option value="">Select Level</option>
+                                {{#each levels}}
+                                    <option value="{{id}}">{{level_name}}</option>
+                                {{/each}}
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="materialSubject" class="form-label">Subject *</label>
+                            <select class="form-select" id="materialSubject" name="subject_id" required>
+                                <option value="">Select Subject</option>
+                                {{#each subjects}}
+                                    <option value="{{id}}">{{subject_name}}</option>
+                                {{/each}}
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="materialFile" class="form-label">Material File</label>
+                            <input type="file" class="form-control" id="materialFile" name="material_file" 
+                                   accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.jpg,.jpeg,.png">
+                            <div class="form-text">Upload PDF, DOC, PPT, images, or text files (max 10MB)</div>
+                        </div>
+                        
+                        <div class="col-12 mb-3">
+                            <label for="materialContent" class="form-label">Description/Content</label>
+                            <textarea class="form-control" id="materialContent" name="content" rows="4" 
+                                      placeholder="Enter a description or content summary for this material"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Add Material
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function deleteMaterial(materialId) {
+    if (confirm('Are you sure you want to delete this material? This action cannot be undone.')) {
+        fetch(`/teacher/materials/${materialId}/delete`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error deleting material: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error deleting material');
+        });
+    }
+}
+
+// Form validation
+document.getElementById('createMaterialForm').addEventListener('submit', function(e) {
+    const title = document.getElementById('materialTitle').value.trim();
+    const level = document.getElementById('materialLevel').value;
+    const subject = document.getElementById('materialSubject').value;
+    
+    if (!title) {
+        e.preventDefault();
+        alert('Material title is required');
+        return;
+    }
+    
+    if (!level) {
+        e.preventDefault();
+        alert('Please select a level');
+        return;
+    }
+    
+    if (!subject) {
+        e.preventDefault();
+        alert('Please select a subject');
+        return;
+    }
+    
+    // Check file size if file is selected
+    const fileInput = document.getElementById('materialFile');
+    if (fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        const maxSize = 10 * 1024 * 1024; // 10MB
+        
+        if (file.size > maxSize) {
+            e.preventDefault();
+            alert('File size must be less than 10MB');
+            return;
+        }
+    }
+    
+    // Show loading state
+    const submitBtn = this.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Adding Material...';
+});
+
+// File type validation
+document.getElementById('materialFile').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const allowedTypes = [
+            'application/pdf',
+            'application/msword',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'application/vnd.ms-powerpoint',
+            'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+            'text/plain',
+            'image/jpeg',
+            'image/jpg',
+            'image/png'
+        ];
+        
+        if (!allowedTypes.includes(file.type)) {
+            alert('Please select a valid file type (PDF, DOC, PPT, images, or TXT)');
+            e.target.value = '';
+        }
+    }
+});
+</script>

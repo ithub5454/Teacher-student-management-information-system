@@ -1,0 +1,187 @@
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="fas fa-layer-group"></i> Manage Levels
+            </h2>
+            <a href="/admin/dashboard" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-list"></i> Existing Levels
+                </h4>
+            </div>
+            <div class="card-body">
+                {{#if levels}}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Level Name</th>
+                                    <th>Created Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{#each levels}}
+                                <tr>
+                                    <td>
+                                        <strong>{{level_name}}</strong>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">
+                                            <i class="fas fa-calendar"></i> {{formatDate created_at}}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-danger" 
+                                                onclick="confirmDelete({{id}}, '{{level_name}}')"
+                                                title="Delete Level">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {{/each}}
+                            </tbody>
+                        </table>
+                    </div>
+                {{else}}
+                    <div class="text-center py-4">
+                        <i class="fas fa-layer-group fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No levels found</h5>
+                        <p class="text-muted">Add your first level to get started.</p>
+                    </div>
+                {{/if}}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-plus"></i> Add New Level
+                </h4>
+            </div>
+            <div class="card-body">
+                <form action="/admin/levels" method="POST">
+                    <div class="mb-3">
+                        <label for="level_name" class="form-label">
+                            <i class="fas fa-layer-group"></i> Level Name
+                        </label>
+                        <input type="text" class="form-control" id="level_name" name="level_name" 
+                               placeholder="e.g., Grade 7, Form 1, etc." required>
+                        <div class="form-text">Enter a descriptive name for the level</div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-plus"></i> Add Level
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Help Card -->
+        <div class="card mt-3">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-question-circle"></i> Help
+                </h5>
+            </div>
+            <div class="card-body">
+                <h6>Level Management</h6>
+                <ul class="small">
+                    <li>Levels represent educational stages (Grade 7, Grade 8, etc.)</li>
+                    <li>Each level can have multiple subjects</li>
+                    <li>Teachers and students are assigned to specific levels</li>
+                    <li>Deleting a level will also delete all associated subjects</li>
+                </ul>
+                
+                <h6 class="mt-3">Examples</h6>
+                <ul class="small">
+                    <li>Grade 7, Grade 8, Grade 9</li>
+                    <li>Form 1, Form 2, Form 3</li>
+                    <li>Year 10, Year 11, Year 12</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle"></i> Confirm Delete
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete the level <strong id="levelToDelete"></strong>?</p>
+                <div class="alert alert-warning">
+                    <i class="fas fa-warning"></i>
+                    <strong>Warning:</strong> This action cannot be undone. All subjects associated with this level will also be deleted.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteForm" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Delete Level
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmDelete(levelId, levelName) {
+    document.getElementById('levelToDelete').textContent = levelName;
+    document.getElementById('deleteForm').action = `/admin/levels/${levelId}/delete`;
+    
+    const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    modal.show();
+}
+
+// Form validation
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form[action="/admin/levels"]');
+    const levelInput = document.getElementById('level_name');
+    
+    form.addEventListener('submit', function(e) {
+        const levelName = levelInput.value.trim();
+        
+        if (!levelName) {
+            e.preventDefault();
+            TSMIS.showNotification('Level name is required', 'danger');
+            levelInput.focus();
+            return;
+        }
+        
+        if (levelName.length < 2) {
+            e.preventDefault();
+            TSMIS.showNotification('Level name must be at least 2 characters long', 'danger');
+            levelInput.focus();
+            return;
+        }
+        
+        // Show loading state
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Adding Level...';
+    });
+});
+</script>

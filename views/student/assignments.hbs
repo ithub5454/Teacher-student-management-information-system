@@ -1,0 +1,98 @@
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-file-alt"></i> Assignments</h2>
+    </div>
+</div>
+
+{{#if error}}
+    <div class="alert alert-danger">
+        <i class="fas fa-exclamation-triangle"></i> {{error}}
+    </div>
+{{/if}}
+
+<div class="row">
+    <div class="col-12">
+        {{#if assignments}}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Subject</th>
+                            <th>Total Marks</th>
+                            <th>Deadline</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each assignments}}
+                            <tr>
+                                <td>{{title}}</td>
+                                <td>{{subject_name}}</td>
+                                <td>{{total_marks}}</td>
+                                <td>{{#if deadline}}{{formatDate deadline}}{{else}}No deadline{{/if}}</td>
+                                <td>
+                                    {{#if deadline}}
+                                        {{#if (eq deadline_status 'overdue')}}
+                                            <span class="badge bg-danger">Overdue</span>
+                                        {{else if (eq deadline_status 'soon')}}
+                                            <span class="badge bg-warning">Due Soon</span>
+                                        {{else}}
+                                            <span class="badge bg-success">Active</span>
+                                        {{/if}}
+                                    {{else}}
+                                        <span class="badge bg-info">No Deadline</span>
+                                    {{/if}}
+                                </td>
+                                <td>
+                                    {{#if description}}
+                                        <button class="btn btn-sm btn-outline-info" onclick="viewDescription('{{description}}')">
+                                            <i class="fas fa-eye"></i> View
+                                        </button>
+                                    {{/if}}
+                                    {{#if file_path}}
+                                        <a href="/uploads/{{file_path}}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                            <i class="fas fa-download"></i> Download
+                                        </a>
+                                    {{/if}}
+                                </td>
+                            </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+        {{else}}
+            <div class="text-center py-5">
+                <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No assignments available</h5>
+            </div>
+        {{/if}}
+    </div>
+</div>
+
+<!-- Description Modal -->
+<div class="modal fade" id="descriptionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Assignment Description</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="descriptionContent"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function viewDescription(description) {
+    document.getElementById('descriptionContent').textContent = description;
+    const modal = new bootstrap.Modal(document.getElementById('descriptionModal'));
+    modal.show();
+}
+</script>

@@ -1,0 +1,105 @@
+<div class="row justify-content-center">
+    <div class="col-lg-5">
+        <div class="card shadow-lg">
+            <div class="card-header bg-danger text-white text-center">
+                <h3 class="mb-0">
+                    <i class="fas fa-user-shield"></i> Admin Login
+                </h3>
+                <p class="mb-0 mt-2">Access TSMIS Administration Panel</p>
+            </div>
+            <div class="card-body p-4">
+                
+                {{#if error}}
+                    <div class="alert alert-danger d-flex align-items-center" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <div>{{error}}</div>
+                    </div>
+                {{/if}}
+                
+                <form action="/admin/login" method="POST">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">
+                            <i class="fas fa-envelope"></i> Email Address
+                        </label>
+                        <input type="email" class="form-control form-control-lg" id="username" name="username" 
+                               value="felicienga10@gmail.com" required>
+                        <div class="form-text">Default admin email is pre-filled</div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock"></i> Password
+                        </label>
+                        <div class="input-group">
+                            <input type="password" class="form-control form-control-lg" id="password" name="password" required>
+                            <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid mb-3">
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="fas fa-sign-in-alt"></i> Login as Admin
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="text-center">
+                    <hr>
+                    <p class="text-muted mb-0">
+                        <i class="fas fa-info-circle"></i> 
+                        Admin access is restricted to authorized personnel only
+                    </p>
+                </div>
+            </div>
+            <div class="card-footer bg-light text-center">
+                <small class="text-muted">
+                    <i class="fas fa-shield-alt"></i> Secure Admin Panel | TSMIS v1.0
+                </small>
+            </div>
+        </div>
+        
+        <!-- Security Notice -->
+        <div class="card mt-3 border-warning">
+            <div class="card-body">
+                <h6 class="card-title text-warning">
+                    <i class="fas fa-exclamation-triangle"></i> Security Notice
+                </h6>
+                <p class="card-text small mb-0">
+                    This is the administrator login area. All login attempts are monitored and logged. 
+                    Unauthorized access attempts will be reported.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Password toggle functionality
+document.getElementById('togglePassword').addEventListener('click', function() {
+    const passwordInput = document.getElementById('password');
+    const icon = this.querySelector('i');
+    
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        passwordInput.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+});
+
+// Auto-focus on password field if email is pre-filled
+document.addEventListener('DOMContentLoaded', function() {
+    const usernameField = document.getElementById('username');
+    const passwordField = document.getElementById('password');
+    
+    // If username is pre-filled, focus on password
+    if (usernameField.value && usernameField.value === 'felicienga10@gmail.com') {
+        passwordField.focus();
+    }
+});
+</script>

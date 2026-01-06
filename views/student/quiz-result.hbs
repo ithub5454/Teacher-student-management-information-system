@@ -1,0 +1,135 @@
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-trophy"></i> Quiz Result: {{quiz.quiz_name}}</h2>
+    </div>
+</div>
+
+{{#if result}}
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3>{{result.score}}</h3>
+                    <p class="mb-0">Your Score</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h3>{{quiz.total_marks}}</h3>
+                    <p class="mb-0">Total Marks</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3>{{percentage}}%</h3>
+                    <p class="mb-0">Percentage</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Performance Analysis</h5>
+                </div>
+                <div class="card-body">
+                    {{#if (gte percentage 80)}}
+                        <div class="alert alert-success">
+                            <i class="fas fa-star"></i> <strong>Excellent!</strong> You have performed outstandingly.
+                        </div>
+                    {{else if (gte percentage 60)}}
+                        <div class="alert alert-warning">
+                            <i class="fas fa-thumbs-up"></i> <strong>Good Job!</strong> You have performed well.
+                        </div>
+                    {{else}}
+                        <div class="alert alert-danger">
+                            <i class="fas fa-book"></i> <strong>Keep Practicing!</strong> There's room for improvement.
+                        </div>
+                    {{/if}}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Completed:</strong> {{formatDate result.completed_at}}</p>
+                            <p><strong>Subject:</strong> {{quiz.subject_name}}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Correct Answers:</strong> {{correct_count}} out of {{total_questions}}</p>
+                            <p><strong>Performance:</strong> 
+                                {{#if (gte percentage 80)}}
+                                    Excellent
+                                {{else if (gte percentage 60)}}
+                                    Good
+                                {{else}}
+                                    Needs Improvement
+                                {{/if}}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Quiz Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Question</th>
+                                    <th>Your Answer</th>
+                                    <th>Correct Answer</th>
+                                    <th>Status</th>
+                                    <th>Marks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{#each question_results}}
+                                    <tr>
+                                        <td>{{question_text}}</td>
+                                        <td>{{user_answer}}</td>
+                                        <td>{{correct_answer}}</td>
+                                        <td>
+                                            {{#if is_correct}}
+                                                <span class="badge bg-success">Correct</span>
+                                            {{else}}
+                                                <span class="badge bg-danger">Incorrect</span>
+                                            {{/if}}
+                                        </td>
+                                        <td>{{marks_obtained}} / {{total_marks}}</td>
+                                    </tr>
+                                {{/each}}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{{else}}
+    <div class="text-center py-5">
+        <i class="fas fa-exclamation-triangle fa-3x text-muted mb-3"></i>
+        <h5 class="text-muted">Result not found</h5>
+    </div>
+{{/if}}
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="d-grid">
+            <a href="/student/quizzes" class="btn btn-primary">
+                <i class="fas fa-arrow-left"></i> Back to Quizzes
+            </a>
+        </div>
+    </div>
+</div>

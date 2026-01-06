@@ -1,0 +1,312 @@
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="fas fa-tachometer-alt"></i> Student Dashboard
+            </h2>
+            <div class="text-muted">
+                Welcome, <strong>{{student.name}}</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-3 col-md-6">
+        <div class="card stat-card h-100">
+            <div class="card-body text-center">
+                <div class="stat-icon text-info mb-3">
+                    <i class="fas fa-book-open fa-2x"></i>
+                </div>
+                <h3 class="stat-number text-info">{{stats.materials}}</h3>
+                <p class="stat-label">Study Materials</p>
+                <div class="progress mt-2">
+                    <div class="progress-bar bg-info" style="width: {{math stats.materials "*" 20}}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <div class="card stat-card h-100">
+            <div class="card-body text-center">
+                <div class="stat-icon text-warning mb-3">
+                    <i class="fas fa-file-upload fa-2x"></i>
+                </div>
+                <h3 class="stat-number text-warning">{{stats.assignments}}</h3>
+                <p class="stat-label">Assignments</p>
+                <div class="progress mt-2">
+                    <div class="progress-bar bg-warning" style="width: {{math stats.assignments "*" 15}}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <div class="card stat-card h-100">
+            <div class="card-body text-center">
+                <div class="stat-icon text-primary mb-3">
+                    <i class="fas fa-tasks fa-2x"></i>
+                </div>
+                <h3 class="stat-number text-primary">{{stats.quizzes}}</h3>
+                <p class="stat-label">Available Quizzes</p>
+                <div class="progress mt-2">
+                    <div class="progress-bar bg-primary" style="width: {{math stats.quizzes "*" 25}}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <div class="card stat-card h-100">
+            <div class="card-body text-center">
+                <div class="stat-icon text-success mb-3">
+                    <i class="fas fa-check-circle fa-2x"></i>
+                </div>
+                <h3 class="stat-number text-success">{{stats.completed}}</h3>
+                <p class="stat-label">Quizzes Completed</p>
+                <div class="progress mt-2">
+                    <div class="progress-bar bg-success" style="width: {{math stats.completed "*" 30}}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Teacher Info Alert -->
+{{#if teacher}}
+<div class="alert alert-info d-flex align-items-center" role="alert">
+    <i class="fas fa-chalkboard-teacher me-2"></i>
+    <div>
+        <strong>Your Teacher:</strong> {{teacher.name}} 
+        <span class="badge bg-primary ms-2">{{teacher.phone}}</span>
+    </div>
+</div>
+{{/if}}
+
+<!-- Quick Actions -->
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-bolt"></i> Quick Actions
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <a href="/student/materials" class="btn btn-outline-info w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3">
+                            <i class="fas fa-book-open fa-2x mb-2"></i>
+                            <span>View Materials</span>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="/student/assignments" class="btn btn-outline-warning w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3">
+                            <i class="fas fa-file-download fa-2x mb-2"></i>
+                            <span>Assignments</span>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="/student/quizzes" class="btn btn-outline-success w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3">
+                            <i class="fas fa-play-circle fa-2x mb-2"></i>
+                            <span>Take Quiz</span>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="/student/materials" class="btn btn-outline-primary w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3">
+                            <i class="fas fa-search fa-2x mb-2"></i>
+                            <span>Browse Resources</span>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="/student/quizzes" class="btn btn-outline-secondary w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3">
+                            <i class="fas fa-chart-line fa-2x mb-2"></i>
+                            <span>My Progress</span>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="/student/dashboard" class="btn btn-outline-info w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3">
+                            <i class="fas fa-sync-alt fa-2x mb-2"></i>
+                            <span>Refresh</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-user"></i> My Profile
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <i class="fas fa-user-graduate fa-4x text-success"></i>
+                </div>
+                <h5 class="text-center">{{student.name}}</h5>
+                <p class="text-center text-muted">{{student.gender}}</p>
+                <hr>
+                <div class="mb-2">
+                    <small class="text-muted">Phone</small>
+                    <div>{{student.phone}}</div>
+                </div>
+                <div class="mb-2">
+                    <small class="text-muted">Level</small>
+                    <div>
+                        <span class="badge bg-info">Student</span>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <small class="text-muted">Status</small>
+                    <div>
+                        {{#if student.approved}}
+                            <span class="badge bg-success">Approved</span>
+                        {{else}}
+                            <span class="badge bg-warning">Pending Approval</span>
+                        {{/if}}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">
+                    <i class="fas fa-star"></i> Achievements
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center">
+                    <i class="fas fa-trophy fa-2x text-warning mb-2"></i>
+                    <p class="small mb-0">Complete quizzes to earn achievements!</p>
+                </div>
+                <div class="progress mt-3">
+                    <div class="progress-bar bg-warning" style="width: {{math stats.completed "*" 10}}%"></div>
+                </div>
+                <small class="text-muted text-center d-block mt-1">
+                    {{stats.completed}} quizzes completed
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Learning Progress -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-chart-pie"></i> Learning Progress
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="border rounded p-3">
+                            <h5 class="text-info">{{stats.materials}}</h5>
+                            <small class="text-muted">Materials Available</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3">
+                            <h5 class="text-warning">{{stats.assignments}}</h5>
+                            <small class="text-muted">Assignments Posted</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3">
+                            <h5 class="text-primary">{{stats.quizzes}}</h5>
+                            <small class="text-muted">Quizzes Ready</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3">
+                            <h5 class="text-success">{{stats.completed}}</h5>
+                            <small class="text-muted">Tests Taken</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Study Tips -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-lightbulb"></i> Study Tips
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-book-open text-info"></i> Review Materials</h6>
+                        <p class="small">Check your study materials regularly to stay updated with course content.</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-clock text-warning"></i> Manage Time</h6>
+                        <p class="small">Keep track of assignment deadlines and quiz schedules.</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-tasks text-primary"></i> Practice Quizzes</h6>
+                        <p class="small">Take quizzes regularly to test your knowledge and improve.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Study Schedule -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-calendar-week"></i> This Week's Plan
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 text-center">
+                        <div class="border rounded p-3">
+                            <i class="fas fa-book-open fa-2x text-info mb-2"></i>
+                            <h6>Study Materials</h6>
+                            <small class="text-muted">Review all available materials</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="border rounded p-3">
+                            <i class="fas fa-file-download fa-2x text-warning mb-2"></i>
+                            <h6>Assignments</h6>
+                            <small class="text-muted">Complete pending assignments</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="border rounded p-3">
+                            <i class="fas fa-play-circle fa-2x text-success mb-2"></i>
+                            <h6>Take Quizzes</h6>
+                            <small class="text-muted">Practice with new quizzes</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="border rounded p-3">
+                            <i class="fas fa-chart-line fa-2x text-primary mb-2"></i>
+                            <h6>Track Progress</h6>
+                            <small class="text-muted">Review your performance</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

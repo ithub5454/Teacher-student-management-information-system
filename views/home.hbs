@@ -1,0 +1,323 @@
+<div class="hero-section">
+    <div class="hero-background"></div>
+    <div class="floating-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+        <div class="shape shape-4"></div>
+    </div>
+    <div class="container">
+        <div class="row align-items-center min-vh-50 position-relative">
+            <div class="col-lg-6 hero-content">
+                <div class="hero-badge animate-fade-in-up">
+                    <span class="badge bg-white text-primary px-3 py-2">
+                        <i class="fas fa-star me-1"></i> Educational Excellence
+                    </span>
+                </div>
+                <h1 class="display-3 fw-bold text-white mb-4 animate-fade-in-up delay-1">
+                    Welcome to <span class="text-gradient">TSMIS</span>
+                </h1>
+                <p class="lead text-white-50 mb-5 animate-fade-in-up delay-2">
+                    Teacher Student Management Information System - Bridging the gap between teachers and students through innovative digital learning solutions.
+                </p>
+                <div class="hero-buttons animate-fade-in-up delay-3">
+                    <a href="/register" class="btn btn-gradient btn-lg me-3">
+                        <i class="fas fa-user-plus me-2"></i>Get Started
+                    </a>
+                    <a href="/login" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="hero-illustration">
+                    <div class="icon-container">
+                        <i class="fas fa-graduation-cap text-white hero-icon"></i>
+                    </div>
+                    <div class="icon-rings">
+                        <div class="ring ring-1"></div>
+                        <div class="ring ring-2"></div>
+                        <div class="ring ring-3"></div>
+                    </div>
+                    <div class="floating-icons">
+                        <i class="fas fa-book floating-icon-1"></i>
+                        <i class="fas fa-users floating-icon-2"></i>
+                        <i class="fas fa-chart-bar floating-icon-3"></i>
+                        <i class="fas fa-trophy floating-icon-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Section -->
+<div class="statistics-section py-5">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3 col-sm-6 mb-4">
+                <div class="stat-card enhanced-card">
+                    <div class="stat-icon-container">
+                        <div class="stat-icon-bg"></div>
+                        <div class="stat-icon text-primary">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                        </div>
+                    </div>
+                    <div class="stat-content">
+                        <h3 class="stat-number counter" data-target="{{stats.teachers}}">0</h3>
+                        <p class="stat-label">Teachers</p>
+                        <div class="stat-progress">
+                            <div class="progress-bar bg-primary" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    <div class="stat-overlay">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-4">
+                <div class="stat-card enhanced-card">
+                    <div class="stat-icon-container">
+                        <div class="stat-icon-bg bg-success"></div>
+                        <div class="stat-icon text-success">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                    </div>
+                    <div class="stat-content">
+                        <h3 class="stat-number counter" data-target="{{stats.students}}">0</h3>
+                        <p class="stat-label">Students</p>
+                        <div class="stat-progress">
+                            <div class="progress-bar bg-success" style="width: 90%"></div>
+                        </div>
+                    </div>
+                    <div class="stat-overlay">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-4">
+                <div class="stat-card enhanced-card">
+                    <div class="stat-icon-container">
+                        <div class="stat-icon-bg bg-warning"></div>
+                        <div class="stat-icon text-warning">
+                            <i class="fas fa-book"></i>
+                        </div>
+                    </div>
+                    <div class="stat-content">
+                        <h3 class="stat-number counter" data-target="{{stats.subjects}}">0</h3>
+                        <p class="stat-label">Subjects</p>
+                        <div class="stat-progress">
+                            <div class="progress-bar bg-warning" style="width: 60%"></div>
+                        </div>
+                    </div>
+                    <div class="stat-overlay">
+                        <i class="fas fa-book"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-4">
+                <div class="stat-card enhanced-card">
+                    <div class="stat-icon-container">
+                        <div class="stat-icon-bg bg-info"></div>
+                        <div class="stat-icon text-info">
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                    </div>
+                    <div class="stat-content">
+                        <h3 class="stat-number counter" data-target="{{stats.levels}}">0</h3>
+                        <p class="stat-label">Levels</p>
+                        <div class="stat-progress">
+                            <div class="progress-bar bg-info" style="width: 85%"></div>
+                        </div>
+                    </div>
+                    <div class="stat-overlay">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="features-section py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 text-center mb-5">
+                <div class="section-badge mb-3">
+                    <span class="badge bg-primary px-4 py-2">
+                        <i class="fas fa-star me-1"></i> Platform Features
+                    </span>
+                </div>
+                <h2 class="display-4 fw-bold text-gradient mb-3">Everything you need for effective learning management</h2>
+                <p class="lead text-muted">Powerful tools designed to enhance your educational experience</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card enhanced-card h-100 p-4">
+                    <div class="feature-icon-container">
+                        <div class="feature-icon-bg bg-primary"></div>
+                        <div class="feature-icon text-primary">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                    </div>
+                    <h4 class="feature-title">Quiz Management</h4>
+                    <p class="feature-description">Create interactive quizzes with multiple question types and automatic grading system.</p>
+                    <div class="feature-overlay">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card enhanced-card h-100 p-4">
+                    <div class="feature-icon-container">
+                        <div class="feature-icon-bg bg-success"></div>
+                        <div class="feature-icon text-success">
+                            <i class="fas fa-file-upload"></i>
+                        </div>
+                    </div>
+                    <h4 class="feature-title">Assignment System</h4>
+                    <p class="feature-description">Upload assignments, set deadlines, and track student submissions with ease.</p>
+                    <div class="feature-overlay">
+                        <i class="fas fa-file-upload"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card enhanced-card h-100 p-4">
+                    <div class="feature-icon-container">
+                        <div class="feature-icon-bg bg-warning"></div>
+                        <div class="feature-icon text-warning">
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                    </div>
+                    <h4 class="feature-title">Study Materials</h4>
+                    <p class="feature-description">Share notes, documents, and resources with your students in an organized manner.</p>
+                    <div class="feature-overlay">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card enhanced-card h-100 p-4">
+                    <div class="feature-icon-container">
+                        <div class="feature-icon-bg bg-info"></div>
+                        <div class="feature-icon text-info">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                    </div>
+                    <h4 class="feature-title">Progress Tracking</h4>
+                    <p class="feature-description">Monitor student performance and generate detailed reports for better insights.</p>
+                    <div class="feature-overlay">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card enhanced-card h-100 p-4">
+                    <div class="feature-icon-container">
+                        <div class="feature-icon-bg bg-danger"></div>
+                        <div class="feature-icon text-danger">
+                            <i class="fas fa-users-cog"></i>
+                        </div>
+                    </div>
+                    <h4 class="feature-title">User Management</h4>
+                    <p class="feature-description">Comprehensive admin panel for managing teachers, students, and system settings.</p>
+                    <div class="feature-overlay">
+                        <i class="fas fa-users-cog"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card enhanced-card h-100 p-4">
+                    <div class="feature-icon-container">
+                        <div class="feature-icon-bg bg-secondary"></div>
+                        <div class="feature-icon text-secondary">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                    </div>
+                    <h4 class="feature-title">Mobile Friendly</h4>
+                    <p class="feature-description">Fully responsive design that works perfectly on all devices and screen sizes.</p>
+                    <div class="feature-overlay">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- How it Works Section -->
+<div class="bg-primary text-white py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 text-center mb-5">
+                <h2 class="display-5 fw-bold">How It Works</h2>
+                <p class="lead">Simple steps to get started with TSMIS</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6 text-center">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h4>Register</h4>
+                    <p>Choose your role (Teacher or Student) and create your account</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6 text-center">
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h4>Get Approved</h4>
+                    <p>Wait for admin approval (teachers) or teacher approval (students)</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6 text-center">
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h4>Access Content</h4>
+                    <p>Start accessing materials, assignments, and quizzes</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6 text-center">
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <h4>Learn & Grow</h4>
+                    <p>Engage with content and track your progress</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Call to Action -->
+<div class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center">
+                <h2 class="display-5 fw-bold mb-4">Ready to Get Started?</h2>
+                <p class="lead mb-4">
+                    Join thousands of teachers and students who are already using TSMIS to enhance their learning experience.
+                </p>
+                <div class="d-flex gap-3 justify-content-center">
+                    <a href="/register" class="btn btn-primary btn-lg">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </a>
+                    <a href="/login" class="btn btn-outline-primary btn-lg">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

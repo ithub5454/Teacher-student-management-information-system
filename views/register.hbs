@@ -1,0 +1,369 @@
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0 text-center">
+                    <i class="fas fa-user-plus"></i> Register on TSMIS
+                </h3>
+            </div>
+            <div class="card-body">
+                
+                {{#if error}}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle"></i> {{error}}
+                    </div>
+                {{/if}}
+                
+                {{#if success}}
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i> {{success}}
+                    </div>
+                {{/if}}
+                
+                <!-- Registration Tabs -->
+                <ul class="nav nav-tabs" id="registrationTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="teacher-tab" data-bs-toggle="tab" data-bs-target="#teacher" type="button" role="tab">
+                            <i class="fas fa-chalkboard-teacher"></i> Teacher
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="student-tab" data-bs-toggle="tab" data-bs-target="#student" type="button" role="tab">
+                            <i class="fas fa-user-graduate"></i> Student
+                        </button>
+                    </li>
+                </ul>
+                
+                <div class="tab-content mt-4" id="registrationTabContent">
+                    <!-- Teacher Registration Form -->
+                    <div class="tab-pane fade show active" id="teacher" role="tabpanel">
+                        <form action="/register/teacher" method="POST" id="teacherForm">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="teacherName" class="form-label">
+                                        <i class="fas fa-user"></i> Full Name *
+                                    </label>
+                                    <input type="text" class="form-control" id="teacherName" name="name" required>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="teacherGender" class="form-label">
+                                        <i class="fas fa-venus-mars"></i> Gender *
+                                    </label>
+                                    <select class="form-select" id="teacherGender" name="gender" required>
+                                        <option value="">Select Gender</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="teacherPhone" class="form-label">
+                                        <i class="fas fa-phone"></i> Phone Number *
+                                    </label>
+                                    <input type="tel" class="form-control" id="teacherPhone" name="phone" required>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="teacherPassword" class="form-label">
+                                        <i class="fas fa-lock"></i> Password *
+                                    </label>
+                                    <input type="password" class="form-control" id="teacherPassword" name="password" required>
+                                    <div class="form-text">Minimum 8 characters with uppercase, lowercase, and number</div>
+                                </div>
+                                
+                                <div class="col-12 mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-layer-group"></i> Select Levels (Hold Ctrl/Cmd to select multiple) *
+                                    </label>
+                                    <select class="form-select" id="teacherLevels" name="levels" multiple size="4" required>
+                                        <option value="">Loading levels...</option>
+                                    </select>
+                                    <div class="form-text">Select one or more levels you can teach</div>
+                                </div>
+                                
+                                <div class="col-12 mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-book"></i> Select Subject-Level Combinations (Hold Ctrl/Cmd to select multiple) *
+                                    </label>
+                                    <select class="form-select" id="teacherSubjectLevels" name="subjectLevels" multiple size="6" required>
+                                        <option value="">Select levels first...</option>
+                                    </select>
+                                    <div class="form-text">Select specific subject-level combinations you can teach (e.g., Mathematics (Grade 7), Mathematics (Grade 8))</div>
+                                </div>
+                            </div>
+                            
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i>
+                                <strong>Subject-Level Selection:</strong> Select specific subject-level combinations you can teach.
+                                For example, if you teach Mathematics in Grade 7, 8, and 9, you'll see:
+                                "Mathematics (Grade 7)", "Mathematics (Grade 8)", "Mathematics (Grade 9)".
+                                You can select multiple combinations using Ctrl/Cmd+click.
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-user-plus"></i> Register as Teacher
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Student Registration Form -->
+                    <div class="tab-pane fade" id="student" role="tabpanel">
+                        <form action="/register/student" method="POST" id="studentForm">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="studentName" class="form-label">
+                                        <i class="fas fa-user"></i> Full Name *
+                                    </label>
+                                    <input type="text" class="form-control" id="studentName" name="name" required>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="studentGender" class="form-label">
+                                        <i class="fas fa-venus-mars"></i> Gender *
+                                    </label>
+                                    <select class="form-select" id="studentGender" name="gender" required>
+                                        <option value="">Select Gender</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="studentPhone" class="form-label">
+                                        <i class="fas fa-phone"></i> Phone Number *
+                                    </label>
+                                    <input type="tel" class="form-control" id="studentPhone" name="phone" required>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="studentPassword" class="form-label">
+                                        <i class="fas fa-lock"></i> Password *
+                                    </label>
+                                    <input type="password" class="form-control" id="studentPassword" name="password" required>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="studentLevel" class="form-label">
+                                        <i class="fas fa-layer-group"></i> Level *
+                                    </label>
+                                    <select class="form-select" id="studentLevel" name="level" required>
+                                        <option value="">Select Level</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="studentTeacher" class="form-label">
+                                        <i class="fas fa-chalkboard-teacher"></i> Select Teacher *
+                                    </label>
+                                    <select class="form-select" id="studentTeacher" name="teacher" required>
+                                        <option value="">Select Teacher</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fas fa-user-plus"></i> Register as Student
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <p class="mb-0">Already have an account? <a href="/login" class="text-decoration-none">Sign in here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Load levels and subjects on page load
+document.addEventListener('DOMContentLoaded', function() {
+    loadLevels();
+    
+    // Load teachers when level is selected for students
+    document.getElementById('studentLevel').addEventListener('change', function() {
+        loadTeachers(this.value);
+    });
+    
+    // Load subjects when any level is selected for teachers
+    document.getElementById('teacherLevels').addEventListener('change', function() {
+        loadSubjectsForTeacher();
+    });
+});
+
+function loadLevels() {
+    fetch('/api/levels')
+        .then(response => response.json())
+        .then(data => {
+            // Load levels for teacher (multiple selection)
+            const teacherLevelsSelect = document.getElementById('teacherLevels');
+            teacherLevelsSelect.innerHTML = '';
+            data.forEach(level => {
+                const option = document.createElement('option');
+                option.value = level.id;
+                option.textContent = level.level_name;
+                teacherLevelsSelect.appendChild(option);
+            });
+            
+            // Load levels for student (single selection)
+            const studentLevelSelect = document.getElementById('studentLevel');
+            data.forEach(level => {
+                const option = document.createElement('option');
+                option.value = level.id;
+                option.textContent = level.level_name;
+                studentLevelSelect.appendChild(option);
+            });
+        })
+        .catch(error => console.error('Error loading levels:', error));
+}
+
+function loadTeachers(levelId) {
+    const select = document.getElementById('studentTeacher');
+    select.innerHTML = '<option value="">Select Teacher</option>';
+    
+    if (levelId) {
+        fetch(`/api/teachers/${levelId}`)
+            .then(response => response.json())
+            .then(data => {
+                data.forEach(teacher => {
+                    const option = document.createElement('option');
+                    option.value = teacher.id;
+                    option.textContent = `${teacher.name} (${teacher.phone})`;
+                    select.appendChild(option);
+                });
+            })
+            .catch(error => console.error('Error loading teachers:', error));
+    }
+}
+
+function loadSubjectsForTeacher() {
+    const levelsSelect = document.getElementById('teacherLevels');
+    const subjectLevelsSelect = document.getElementById('teacherSubjectLevels');
+    const selectedLevels = Array.from(levelsSelect.selectedOptions).map(option => ({
+        id: option.value,
+        name: option.textContent
+    }));
+    
+    subjectLevelsSelect.innerHTML = '<option value="">Select subject-level combinations for selected levels...</option>';
+    
+    if (selectedLevels.length === 0) {
+        subjectLevelsSelect.innerHTML = '<option value="">Select levels first...</option>';
+        return;
+    }
+    
+    // Load subjects with level information for all selected levels
+    const subjectLevelCombinations = [];
+    let requestsCompleted = 0;
+    
+    selectedLevels.forEach(level => {
+        fetch(`/api/subjects/${level.id}`)
+            .then(response => response.json())
+            .then(data => {
+                data.forEach(subject => {
+                    // Create subject-level combination
+                    const combination = {
+                        value: `${subject.id}-${level.id}`,
+                        text: `${subject.subject_name} (${level.name})`
+                    };
+                    subjectLevelCombinations.push(combination);
+                });
+                
+                requestsCompleted++;
+                
+                // When all requests are completed, update the dropdown
+                if (requestsCompleted === selectedLevels.length) {
+                    subjectLevelsSelect.innerHTML = '';
+                    
+                    // Sort combinations by level name, then by subject name
+                    subjectLevelCombinations.sort((a, b) => {
+                        const aLevel = a.text.match(/\((.*?)\)/)[1];
+                        const bLevel = b.text.match(/\((.*?)\)/)[1];
+                        if (aLevel !== bLevel) {
+                            return aLevel.localeCompare(bLevel);
+                        }
+                        const aSubject = a.text.split(' (')[0];
+                        const bSubject = b.text.split(' (')[0];
+                        return aSubject.localeCompare(bSubject);
+                    });
+                    
+                    // Add sorted options
+                    subjectLevelCombinations.forEach(combination => {
+                        const option = document.createElement('option');
+                        option.value = combination.value;
+                        option.textContent = combination.text;
+                        subjectLevelsSelect.appendChild(option);
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error loading subjects for level:', level.name, error);
+                requestsCompleted++;
+            });
+    });
+}
+
+// Form validation for teacher registration
+document.getElementById('teacherForm').addEventListener('submit', function(e) {
+    const name = document.getElementById('teacherName').value.trim();
+    const gender = document.getElementById('teacherGender').value;
+    const phone = document.getElementById('teacherPhone').value.trim();
+    const password = document.getElementById('teacherPassword').value;
+    const levels = Array.from(document.getElementById('teacherLevels').selectedOptions);
+    const subjectLevels = Array.from(document.getElementById('teacherSubjectLevels').selectedOptions);
+    
+    if (!name) {
+        e.preventDefault();
+        TSMIS.showNotification('Name is required', 'danger');
+        return;
+    }
+    
+    if (!gender) {
+        e.preventDefault();
+        TSMIS.showNotification('Gender is required', 'danger');
+        return;
+    }
+    
+    if (!phone) {
+        e.preventDefault();
+        TSMIS.showNotification('Phone number is required', 'danger');
+        return;
+    }
+    
+    if (!password) {
+        e.preventDefault();
+        TSMIS.showNotification('Password is required', 'danger');
+        return;
+    }
+    
+    if (password.length < 8) {
+        e.preventDefault();
+        TSMIS.showNotification('Password must be at least 8 characters long', 'danger');
+        return;
+    }
+    
+    if (levels.length === 0) {
+        e.preventDefault();
+        TSMIS.showNotification('Please select at least one level', 'danger');
+        return;
+    }
+    
+    if (subjectLevels.length === 0) {
+        e.preventDefault();
+        TSMIS.showNotification('Please select at least one subject-level combination', 'danger');
+        return;
+    }
+    
+    // Show loading state
+    const submitBtn = this.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating Account...';
+});
+</script>

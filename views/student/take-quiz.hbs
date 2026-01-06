@@ -1,0 +1,133 @@
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2><i class="fas fa-play-circle"></i> Take Quiz: {{quiz.quiz_name}}</h2>
+                <p class="text-muted mb-0">Subject: {{quiz.subject_name}} | Total Marks: {{quiz.total_marks}}</p>
+            </div>
+            <div class="text-end">
+                <div class="badge bg-primary fs-6">Time: <span id="timer">--:--</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{#if error}}
+    <div class="alert alert-danger">
+        <i class="fas fa-exclamation-triangle"></i> {{error}}
+    </div>
+{{/if}}
+
+<form action="/student/quizzes/{{quiz.id}}/submit" method="POST" id="quizForm">
+    {{#if questions}}
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-list"></i> Questions ({{questions.length}})
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {{#each questions}}
+                            <div class="mb-4 p-3 border rounded">
+                                <h6 class="mb-3">
+                                    Question {{@index}}: {{question_text}}
+                                    <span class="badge bg-info ms-2">{{marks}} marks</span>
+                                </h6>
+                                
+                                {{#if (eq question_type 'multiple_choice')}}
+                                    <div class="options">
+                                        {{#each options}}
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="radio" 
+                                                       name="answer_{{@../index}}" value="{{@index}}" required>
+                                                <label class="form-check-label">{{this}}</label>
+                                            </div>
+                                        {{/each}}
+                                    </div>
+                                {{else if (eq question_type 'true_false')}}
+                                    <div class="options">
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="radio" 
+                                                   name="answer_{{@index}}" value="True" required>
+                                            <label class="form-check-label">True</label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="radio" 
+                                                   name="answer_{{@index}}" value="False" required>
+                                            <label class="form-check-label">False</label>
+                                        </div>
+                                    </div>
+                                {{else if (eq question_type 'checkbox_grid')}}
+                                    <div class="options">
+                                        {{#each options}}
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" 
+                                                       name="answer_{{../index}}_{{@index}}">
+                                                <label class="form-check-label">{{this}}</label>
+                                            </div>
+                                        {{/each}}
+                                    </div>
+                                {{else if (eq question_type 'fill_blank')}}
+                                    <div class="form-group">
+                                        <label class="form-label">Select the correct answer:</label>
+                                        <select class="form-select" name="answer_{{@index}}" required>
+                                            <option value="">Select an option</option>
+                                            {{#each options}}
+                                                <option value="{{@index}}">{{this}}</option>
+                                            {{/each}}
+                                        </select>
+                                    </div>
+                                {{else}}
+                                    <div class="form-group">
+                                        <label class="form-label">Your Answer:</label>
+                                        <input type="text" class="form-control" name="answer_{{@index}}" 
+                                               placeholder="Enter your answer" required>
+                                    </div>
+                                {{/if}}
+                            </div>
+                        {{/each}}
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-check"></i> Submit Quiz
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {{else}}
+        <div class="text-center py-5">
+            <i class="fas fa-question-circle fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">No questions available for this quiz</h5>
+        </div>
+    {{/if}}
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Simple timer (you can enhance this as needed)
+    let timeLeft = 30 * 60; // 30 minutes in seconds
+    const timer = setInterval(function() {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        document.getElementById('timer').textContent = 
+            String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+        
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            document.getElementById('quizForm').submit();
+        }
+        timeLeft--;
+    }, 1000);
+    
+    // Form submission handler
+    document.getElementById('quizForm').addEventListener('submit', function(e) {
+        if (!confirm('Are you sure you want to submit your quiz? You cannot change your answers after submission.')) {
+            e.preventDefault();
+        }
+    });
+});
+</script>

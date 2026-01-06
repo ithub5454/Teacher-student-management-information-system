@@ -1,0 +1,344 @@
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-chart-bar"></i> Quiz Results</h2>
+            <div class="d-flex align-items-center">
+                <label class="form-label me-2 mb-0">Filter by Quiz:</label>
+                <select class="form-select" id="quizFilter" onchange="filterResults()">
+                    <option value="">All Quizzes</option>
+                    {{#each quizzes}}
+                        <option value="{{id}}" {{#if (eq id ../selectedQuiz)}}selected{{/if}}>{{quiz_name}}</option>
+                    {{/each}}
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{#if error}}
+    <div class="alert alert-danger">
+        <i class="fas fa-exclamation-triangle"></i> {{error}}
+    </div>
+{{/if}}
+
+{{#if selectedQuiz}}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <strong>Viewing results for:</strong> {{selectedQuizName}}
+                <a href="/teacher/results" class="btn btn-sm btn-outline-secondary ms-2">
+                    <i class="fas fa-times"></i> Clear Filter
+                </a>
+            </div>
+        </div>
+    </div>
+{{/if}}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-list"></i> Student Results</h5>
+            </div>
+            <div class="card-body">
+                {{#if results}}
+                    <div class="table-responsive">
+                        <table class="table table-striped" id="resultsTable">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Quiz</th>
+                                    <th>Level</th>
+                                    <th>Subject</th>
+                                    <th>Score</th>
+                                    <th>Percentage</th>
+                                    <th>Status</th>
+                                    <th>Completed</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{#each results}}
+                                    <tr data-quiz-id="{{quiz_id}}">
+                                        <td>{{student_name}}</td>
+                                        <td>{{quiz_name}}</td>
+                                        <td>{{level_name}}</td>
+                                        <td>{{subject_name}}</td>
+                                        <td>
+                                            <strong>{{score}}</strong> / {{total_marks}}
+                                        </td>
+                                        <td>
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar {{#if (gte percentage 80)}}bg-success{{else if (gte percentage 60)}}bg-warning{{else}}bg-danger{{/if}}" 
+                                                     style="width: {{percentage}}%">
+                                                    {{percentage}}%
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            {{#if (gte percentage 80)}}
+                                                <span class="badge bg-success">Excellent</span>
+                                            {{else if (gte percentage 60)}}
+                                                <span class="badge bg-warning">Good</span>
+                                            {{else}}
+                                                <span class="badge bg-danger">Needs Improvement</span>
+                                            {{/if}}
+                                        </td>
+                                        <td>{{formatDate completed_at}}</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary" onclick="viewDetailedResults({{id}})">
+                                                <i class="fas fa-eye"></i> Details
+                                            </button>
+                                        </td>
+                                    </tr>
+                                {{/each}}
+                            </tbody>
+                        </table>
+                    </div>
+                {{else}}
+                    <div class="text-center py-5">
+                        <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No results found</h5>
+                        <p class="text-muted">Quiz results will appear here once students complete quizzes</p>
+                    </div>
+                {{/if}}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Results Statistics -->
+{{#if results}}
+    <div class="row mt-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">Total Attempts</h6>
+                            <h2 class="mb-0">{{stats.total_attempts}}</h2>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-clipboard-list fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">Average Score</h6>
+                            <h2 class="mb-0">{{stats.average_score}}%</h2>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-percentage fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">Highest Score</h6>
+                            <h2 class="mb-0">{{stats.highest_score}}%</h2>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-trophy fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">Unique Students</h6>
+                            <h2 class="mb-0">{{stats.unique_students}}</h2>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-users fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{{/if}}
+
+<!-- Detailed Results Modal -->
+<div class="modal fade" id="detailedResultsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-eye"></i> Detailed Results</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="detailedResultsContent">
+                <div class="text-center">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function filterResults() {
+    const selectedQuiz = document.getElementById('quizFilter').value;
+    const rows = document.querySelectorAll('#resultsTable tbody tr');
+    
+    rows.forEach(row => {
+        if (!selectedQuiz) {
+            row.style.display = '';
+        } else {
+            const rowQuizId = row.getAttribute('data-quiz-id');
+            if (rowQuizId === selectedQuiz) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        }
+    });
+    
+    // Update URL if needed
+    if (selectedQuiz) {
+        window.location.href = `/teacher/results?quiz=${selectedQuiz}`;
+    } else {
+        window.location.href = '/teacher/results';
+    }
+}
+
+function viewDetailedResults(resultId) {
+    const modal = new bootstrap.Modal(document.getElementById('detailedResultsModal'));
+    const content = document.getElementById('detailedResultsContent');
+    
+    // Show loading state
+    content.innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Loading detailed results...</p>
+        </div>
+    `;
+    
+    modal.show();
+    
+    // Fetch detailed results
+    fetch(`/teacher/results/${resultId}/detailed`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                displayDetailedResults(data.result);
+            } else {
+                content.innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Error loading detailed results: ${data.error}
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            content.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Error loading detailed results
+                </div>
+            `;
+        });
+}
+
+function displayDetailedResults(result) {
+    const content = document.getElementById('detailedResultsContent');
+    
+    content.innerHTML = `
+        <div class="row">
+            <div class="col-md-6">
+                <h6><i class="fas fa-user"></i> Student Information</h6>
+                <p><strong>Name:</strong> ${result.student_name}</p>
+                <p><strong>Phone:</strong> ${result.student_phone}</p>
+            </div>
+            <div class="col-md-6">
+                <h6><i class="fas fa-clipboard-list"></i> Quiz Information</h6>
+                <p><strong>Quiz:</strong> ${result.quiz_name}</p>
+                <p><strong>Level:</strong> ${result.level_name}</p>
+                <p><strong>Subject:</strong> ${result.subject_name}</p>
+            </div>
+        </div>
+        
+        <hr>
+        
+        <div class="row">
+            <div class="col-md-4">
+                <div class="text-center">
+                    <h4 class="text-primary">${result.score}</h4>
+                    <p class="text-muted">Score</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center">
+                    <h4 class="text-info">${result.total_marks}</h4>
+                    <p class="text-muted">Total Marks</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center">
+                    <h4 class="text-success">${result.percentage}%</h4>
+                    <p class="text-muted">Percentage</p>
+                </div>
+            </div>
+        </div>
+        
+        <hr>
+        
+        <div class="row">
+            <div class="col-12">
+                <h6><i class="fas fa-calendar"></i> Completion Details</h6>
+                <p><strong>Completed:</strong> ${new Date(result.completed_at).toLocaleString()}</p>
+                <p><strong>Performance:</strong> 
+                    ${result.percentage >= 80 ? '<span class="badge bg-success">Excellent</span>' : 
+                      result.percentage >= 60 ? '<span class="badge bg-warning">Good</span>' : 
+                      '<span class="badge bg-danger">Needs Improvement</span>'}
+                </p>
+            </div>
+        </div>
+        
+        ${result.answers ? `
+        <hr>
+        <div class="row">
+            <div class="col-12">
+                <h6><i class="fas fa-list"></i> Answers</h6>
+                <div class="bg-light p-3 rounded">
+                    <pre class="mb-0">${result.answers}</pre>
+                </div>
+            </div>
+        </div>
+        ` : ''}
+    `;
+}
+
+// Initialize filter on page load
+document.addEventListener('DOMContentLoaded', function() {
+    // If there's a selected quiz from URL, it's already handled by the server-side rendering
+    // The filter function will be called automatically by the select element
+});
+</script>

@@ -1,0 +1,223 @@
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-user-graduate"></i> Student Management</h2>
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-success" onclick="filterStudents('all')">
+                    <i class="fas fa-list"></i> All Students
+                </button>
+                <button type="button" class="btn btn-warning" onclick="filterStudents('pending')">
+                    <i class="fas fa-clock"></i> Pending
+                </button>
+                <button type="button" class="btn btn-primary" onclick="filterStudents('approved')">
+                    <i class="fas fa-check"></i> Approved
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{#if error}}
+    <div class="alert alert-danger">
+        <i class="fas fa-exclamation-triangle"></i> {{error}}
+    </div>
+{{/if}}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-users"></i> Students</h5>
+            </div>
+            <div class="card-body">
+                {{#if students}}
+                    <div class="table-responsive">
+                        <table class="table table-striped" id="studentsTable">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Gender</th>
+                                    <th>Phone</th>
+                                    <th>Level</th>
+                                    <th>Status</th>
+                                    <th>Registered</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{#each students}}
+                                    <tr data-status="{{#if approved}}approved{{else}}pending{{/if}}">
+                                        <td>{{name}}</td>
+                                        <td>{{gender}}</td>
+                                        <td>{{phone}}</td>
+                                        <td>{{level_name}}</td>
+                                        <td>
+                                            {{#if approved}}
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-check"></i> Approved
+                                                </span>
+                                            {{else}}
+                                                <span class="badge bg-warning">
+                                                    <i class="fas fa-clock"></i> Pending
+                                                </span>
+                                            {{/if}}
+                                        </td>
+                                        <td>{{formatDate created_at}}</td>
+                                        <td>
+                                            {{#if approved}}
+                                                <button class="btn btn-sm btn-outline-danger" onclick="rejectStudent({{id}})">
+                                                    <i class="fas fa-times"></i> Reject
+                                                </button>
+                                            {{else}}
+                                                <button class="btn btn-sm btn-outline-success" onclick="approveStudent({{id}})">
+                                                    <i class="fas fa-check"></i> Approve
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-danger" onclick="rejectStudent({{id}})">
+                                                    <i class="fas fa-times"></i> Reject
+                                                </button>
+                                            {{/if}}
+                                        </td>
+                                    </tr>
+                                {{/each}}
+                            </tbody>
+                        </table>
+                    </div>
+                {{else}}
+                    <div class="text-center py-5">
+                        <i class="fas fa-user-graduate fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No students found</h5>
+                        <p class="text-muted">Students will appear here once they register</p>
+                    </div>
+                {{/if}}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Student Statistics -->
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Total Students</h6>
+                        <h2 class="mb-0">{{stats.total}}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Approved</h6>
+                        <h2 class="mb-0">{{stats.approved}}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-check-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Pending</h6>
+                        <h2 class="mb-0">{{stats.pending}}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-clock fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function approveStudent(studentId) {
+    if (confirm('Are you sure you want to approve this student?')) {
+        fetch(`/teacher/students/${studentId}/approve`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error approving student: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error approving student');
+        });
+    }
+}
+
+function rejectStudent(studentId) {
+    if (confirm('Are you sure you want to reject this student? This action cannot be undone.')) {
+        fetch(`/teacher/students/${studentId}/reject`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error rejecting student: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error rejecting student');
+        });
+    }
+}
+
+function filterStudents(status) {
+    const rows = document.querySelectorAll('#studentsTable tbody tr');
+    
+    rows.forEach(row => {
+        if (status === 'all') {
+            row.style.display = '';
+        } else {
+            const rowStatus = row.getAttribute('data-status');
+            if (rowStatus === status) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        }
+    });
+    
+    // Update button states
+    document.querySelectorAll('.btn-group .btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    event.target.classList.add('active');
+}
+
+// Initialize with all students visible
+document.addEventListener('DOMContentLoaded', function() {
+    filterStudents('all');
+});
+</script>

@@ -1,0 +1,40 @@
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white text-center">
+                <h3 class="mb-0">
+                    <i class="fas fa-exclamation-triangle"></i> Oops! Something went wrong
+                </h3>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-4">
+                    <i class="fas fa-bug fa-4x text-danger mb-3"></i>
+                    <h4>{{message}}</h4>
+                    {{#if error}}
+                        {{#if error.stack}}
+                            <div class="alert alert-light text-start mt-3">
+                                <strong>Error Details:</strong>
+                                <pre class="mb-0 small">{{error.stack}}</pre>
+                            </div>
+                        {{/if}}
+                    {{/if}}
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <a href="/" class="btn btn-primary">
+                        <i class="fas fa-home"></i> Go Home
+                    </a>
+                    <button onclick="window.history.back()" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Go Back
+                    </button>
+                </div>
+            </div>
+            <div class="card-footer text-center text-muted">
+                <small>
+                    <i class="fas fa-info-circle"></i> 
+                    If this problem persists, please contact the administrator.
+                </small>
+            </div>
+        </div>
+    </div>
+</div>

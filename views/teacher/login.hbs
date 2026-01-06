@@ -1,0 +1,98 @@
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white text-center">
+                <h3 class="mb-0">
+                    <i class="fas fa-chalkboard-teacher"></i> Teacher Login
+                </h3>
+            </div>
+            <div class="card-body">
+                {{#if error}}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle"></i> {{error}}
+                    </div>
+                {{/if}}
+                
+                <form action="/teacher/login" method="POST" id="teacherLoginForm">
+                    <div class="mb-3">
+                        <label for="teacherPhone" class="form-label">
+                            <i class="fas fa-phone"></i> Phone Number *
+                        </label>
+                        <input type="tel" class="form-control" id="teacherPhone" name="phone" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="teacherPassword" class="form-label">
+                            <i class="fas fa-lock"></i> Password *
+                        </label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="teacherPassword" name="password" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('teacherPassword')">
+                                <i class="fas fa-eye" id="teacherPasswordToggle"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="text-center mt-3">
+                    <p class="mb-0">
+                        <a href="/register" class="text-decoration-none">
+                            <i class="fas fa-user-plus"></i> Register as Teacher
+                        </a>
+                    </p>
+                    <p class="mt-2">
+                        <a href="/" class="text-decoration-none">
+                            <i class="fas fa-home"></i> Back to Home
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword(fieldId) {
+    const passwordField = document.getElementById(fieldId);
+    const toggleButton = passwordField.nextElementSibling.querySelector('i');
+    
+    if (passwordField.type === 'password') {
+        passwordField.type = 'text';
+        toggleButton.classList.remove('fa-eye');
+        toggleButton.classList.add('fa-eye-slash');
+    } else {
+        passwordField.type = 'password';
+        toggleButton.classList.remove('fa-eye-slash');
+        toggleButton.classList.add('fa-eye');
+    }
+}
+
+// Form validation
+document.getElementById('teacherLoginForm').addEventListener('submit', function(e) {
+    const phone = document.getElementById('teacherPhone').value.trim();
+    const password = document.getElementById('teacherPassword').value;
+    
+    if (!phone) {
+        e.preventDefault();
+        alert('Phone number is required');
+        return;
+    }
+    
+    if (!password) {
+        e.preventDefault();
+        alert('Password is required');
+        return;
+    }
+    
+    // Show loading state
+    const submitBtn = this.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Logging in...';
+});
+</script>

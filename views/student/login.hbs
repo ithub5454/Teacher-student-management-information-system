@@ -1,0 +1,115 @@
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white text-center">
+                <h3 class="mb-0">
+                    <i class="fas fa-user-graduate"></i> Student Login
+                </h3>
+            </div>
+            <div class="card-body">
+                {{#if error}}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle"></i> {{error}}
+                    </div>
+                {{/if}}
+                
+                <form action="/student/login" method="POST" id="studentLoginForm">
+                    <div class="mb-3">
+                        <label for="studentPhone" class="form-label">
+                            <i class="fas fa-phone"></i> Phone Number *
+                        </label>
+                        <input type="tel" class="form-control" id="studentPhone" name="phone" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="studentTeacher" class="form-label">
+                            <i class="fas fa-chalkboard-teacher"></i> Select Teacher *
+                        </label>
+                        <select class="form-select" id="studentTeacher" name="teacher_id" required>
+                            <option value="">Select Teacher</option>
+                            <!-- Teachers will be loaded dynamically based on level -->
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="studentPassword" class="form-label">
+                            <i class="fas fa-lock"></i> Password *
+                        </label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="studentPassword" name="password" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('studentPassword')">
+                                <i class="fas fa-eye" id="studentPasswordToggle"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="text-center mt-3">
+                    <p class="mb-0">
+                        <a href="/register" class="text-decoration-none">
+                            <i class="fas fa-user-plus"></i> Register as Student
+                        </a>
+                    </p>
+                    <p class="mt-2">
+                        <a href="/" class="text-decoration-none">
+                            <i class="fas fa-home"></i> Back to Home
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword(fieldId) {
+    const passwordField = document.getElementById(fieldId);
+    const toggleButton = passwordField.nextElementSibling.querySelector('i');
+    
+    if (passwordField.type === 'password') {
+        passwordField.type = 'text';
+        toggleButton.classList.remove('fa-eye');
+        toggleButton.classList.add('fa-eye-slash');
+    } else {
+        passwordField.type = 'password';
+        toggleButton.classList.remove('fa-eye-slash');
+        toggleButton.classList.add('fa-eye');
+    }
+}
+
+// Form validation
+document.getElementById('studentLoginForm').addEventListener('submit', function(e) {
+    const phone = document.getElementById('studentPhone').value.trim();
+    const teacher = document.getElementById('studentTeacher').value;
+    const password = document.getElementById('studentPassword').value;
+    
+    if (!phone) {
+        e.preventDefault();
+        alert('Phone number is required');
+        return;
+    }
+    
+    if (!teacher) {
+        e.preventDefault();
+        alert('Please select your teacher');
+        return;
+    }
+    
+    if (!password) {
+        e.preventDefault();
+        alert('Password is required');
+        return;
+    }
+    
+    // Show loading state
+    const submitBtn = this.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Logging in...';
+});
+</script>

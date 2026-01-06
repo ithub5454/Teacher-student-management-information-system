@@ -1,0 +1,153 @@
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0 text-center">
+                    <i class="fas fa-sign-in-alt"></i> Login to TSMIS
+                </h3>
+            </div>
+            <div class="card-body">
+                
+                {{#if error}}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle"></i> {{error}}
+                    </div>
+                {{/if}}
+                
+                <!-- Login Tabs -->
+                <ul class="nav nav-tabs" id="loginTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="teacher-login-tab" data-bs-toggle="tab" data-bs-target="#teacher-login" type="button" role="tab">
+                            <i class="fas fa-chalkboard-teacher"></i> Teacher
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="student-login-tab" data-bs-toggle="tab" data-bs-target="#student-login" type="button" role="tab">
+                            <i class="fas fa-user-graduate"></i> Student
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="admin-login-tab" data-bs-toggle="tab" data-bs-target="#admin-login" type="button" role="tab">
+                            <i class="fas fa-user-shield"></i> Admin
+                        </button>
+                    </li>
+                </ul>
+                
+                <div class="tab-content mt-4" id="loginTabContent">
+                    <!-- Teacher Login Form -->
+                    <div class="tab-pane fade show active" id="teacher-login" role="tabpanel">
+                        <form action="/login/teacher" method="POST">
+                            <div class="mb-3">
+                                <label for="teacherPhone" class="form-label">
+                                    <i class="fas fa-phone"></i> Phone Number
+                                </label>
+                                <input type="tel" class="form-control" id="teacherPhone" name="phone" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="teacherPassword" class="form-label">
+                                    <i class="fas fa-lock"></i> Password
+                                </label>
+                                <input type="password" class="form-control" id="teacherPassword" name="password" required>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-sign-in-alt"></i> Login as Teacher
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Student Login Form -->
+                    <div class="tab-pane fade" id="student-login" role="tabpanel">
+                        <form action="/login/student" method="POST">
+                            <div class="mb-3">
+                                <label for="studentPhone" class="form-label">
+                                    <i class="fas fa-phone"></i> Phone Number
+                                </label>
+                                <input type="tel" class="form-control" id="studentPhone" name="phone" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="studentPassword" class="form-label">
+                                    <i class="fas fa-lock"></i> Password
+                                </label>
+                                <input type="password" class="form-control" id="studentPassword" name="password" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="studentTeacher" class="form-label">
+                                    <i class="fas fa-chalkboard-teacher"></i> Select Teacher
+                                </label>
+                                <select class="form-select" id="studentTeacher" name="teacher_id" required>
+                                    <option value="">Select Your Teacher</option>
+                                </select>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fas fa-sign-in-alt"></i> Login as Student
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Admin Login Form -->
+                    <div class="tab-pane fade" id="admin-login" role="tabpanel">
+                        <form action="/admin/login" method="POST">
+                            <div class="mb-3">
+                                <label for="adminUsername" class="form-label">
+                                    <i class="fas fa-user"></i> Username
+                                </label>
+                                <input type="email" class="form-control" id="adminUsername" name="username" 
+                                       value="felicienga10@gmail.com" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="adminPassword" class="form-label">
+                                    <i class="fas fa-lock"></i> Password
+                                </label>
+                                <input type="password" class="form-control" id="adminPassword" name="password" required>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-danger btn-lg">
+                                    <i class="fas fa-sign-in-alt"></i> Login as Admin
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <p class="mb-0">Don't have an account? <a href="/register" class="text-decoration-none">Register here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Load teachers for student login dropdown
+document.addEventListener('DOMContentLoaded', function() {
+    // You can pre-populate with a default level or let users select
+    // For now, we'll load all approved teachers
+    loadAllTeachers();
+});
+
+function loadAllTeachers() {
+    fetch('/api/teachers/1') // This would need to be updated to load all teachers
+        .then(response => response.json())
+        .then(data => {
+            const select = document.getElementById('studentTeacher');
+            data.forEach(teacher => {
+                const option = document.createElement('option');
+                option.value = teacher.id;
+                option.textContent = `${teacher.name} (${teacher.phone})`;
+                select.appendChild(option);
+            });
+        })
+        .catch(error => console.error('Error loading teachers:', error));
+}
+</script>
