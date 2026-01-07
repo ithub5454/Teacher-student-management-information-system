@@ -108,6 +108,16 @@ db.serialize(() => {
         FOREIGN KEY (level_id) REFERENCES levels(id)
     )`);
 
+    // Units/Chapters table
+    db.run(`CREATE TABLE IF NOT EXISTS units (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        subject_id INTEGER,
+        unit_name TEXT NOT NULL,
+        unit_number INTEGER NOT NULL,
+        description TEXT,
+        FOREIGN KEY (subject_id) REFERENCES subjects(id)
+    )`);
+
     // Teachers table (updated to allow multiple subjects)
     db.run(`CREATE TABLE IF NOT EXISTS teachers (
         id INTEGER PRIMARY KEY AUTOINCREMENT,

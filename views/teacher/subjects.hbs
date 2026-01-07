@@ -1,0 +1,220 @@
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="fas fa-book"></i> Subjects & Chapters
+            </h2>
+            <a href="/teacher/dashboard" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+{{#if levels.length}}
+<!-- Add Chapters Section -->
+<div class="row mb-4">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-plus-circle"></i> Add Chapters to Your Subjects
+                </h4>
+            </div>
+            <div class="card-body">
+                <form action="/teacher/subjects" method="POST" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="subject_id" class="form-label">
+                            <i class="fas fa-book"></i> Select Subject *
+                        </label>
+                        <select class="form-select" id="subject_id" name="subject_id" required>
+                            <option value="">Select Subject</option>
+                            {{#each subjects}}
+                                <option value="{{this.id}}">{{this.subject_name}} ({{this.level_name}})</option>
+                            {{/each}}
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label for="unit_name" class="form-label">
+                            <i class="fas fa-list"></i> Chapter Name *
+                        </label>
+                        <input type="text" class="form-control" id="unit_name" name="unit_name" 
+                               placeholder="e.g., Chapter 1: Introduction" required>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="fas fa-plus"></i> Add Chapter
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{{/if}}
+
+<!-- Subjects List with Chapters -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-list"></i> Your Subjects & Chapters
+                </h4>
+            </div>
+            <div class="card-body">
+                {{#if subjects.length}}
+                    <div class="accordion" id="subjectsAccordion">
+                        {{#each subjects}}
+                            <div class="accordion-item mb-2">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" 
+                                            data-bs-toggle="collapse" data-bs-target="#collapse{{this.id}}">
+                                        <div class="d-flex justify-content-between align-items-center w-100 me-3">
+                                            <div>
+                                                <strong>{{this.subject_name}}</strong>
+                                                <span class="badge bg-info ms-2">{{this.level_name}}</span>
+                                            </div>
+                                            <div>
+                                                <span class="badge bg-warning">{{this.unit_count}} Chapters</span>
+                                            </div>
+                                        </div>
+                                    </button>
+                                </h2>
+                                <div id="collapse{{this.id}}" class="accordion-collapse collapse" 
+                                     data-bs-parent="#subjectsAccordion">
+                                    <div class="accordion-body">
+                                        <h6 class="mb-3">
+                                            <i class="fas fa-list-ol"></i> Chapters/Units for {{this.subject_name}}
+                                        </h6>
+                                        
+                                        {{#if this.units.length}}
+                                            <ul class="list-group mb-3">
+                                                {{#each this.units}}
+                                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                        <div>
+                                                            <span class="badge bg-secondary me-2">Unit {{this.unit_number}}</span>
+                                                            {{this.unit_name}}
+                                                        </div>
+                                                        <form action="/teacher/units/{{this.id}}/delete" method="POST" class="d-inline">
+                                                            <button type="submit" class="btn btn-danger btn-sm" 
+                                                                    onclick="return confirm('Delete this chapter?')">
+                                                                <i class="fas fa-trash"></i>
+                                                            </button>
+                                                        </form>
+                                                    </li>
+                                                {{/each}}
+                                            </ul>
+                                        {{else}}
+                                            <p class="text-muted">No chapters added yet. Use the form above to add chapters.</p>
+                                        {{/if}}
+                                        
+                                        <!-- Add Chapter Form for this subject -->
+                                        <form action="/teacher/subjects/{{this.id}}/units" method="POST" class="d-flex gap-2">
+                                            <input type="text" class="form-control" name="unit_name" 
+                                                   placeholder="New chapter name" required>
+                                            <button type="submit" class="btn btn-outline-primary">
+                                                <i class="fas fa-plus"></i> Add
+                                            </button>
+                                        </form>
+                                        
+                                        <hr>
+                                        <a href="/teacher/subjects/{{this.id}}" class="btn btn-outline-info btn-sm">
+                                            <i class="fas fa-eye"></i> View Details
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {{/each}}
+                    </div>
+                {{else}}
+                    <div class="text-center py-5">
+                        <i class="fas fa-book-open fa-4x text-muted mb-3"></i>
+                        {{#if levels.length}}
+                            <h5 class="text-muted">No subjects found</h5>
+                            <p class="text-muted">You have registered levels but no subjects are assigned yet.</p>
+                            <p class="text-muted">Please contact the administrator to assign subjects to your registered levels.</p>
+                        {{else}}
+                            <h5 class="text-muted">No Subjects Registered</h5>
+                            <p class="text-muted">You haven't registered for any subjects yet.</p>
+                            <p class="text-muted">Please contact the administrator to register for subjects and levels.</p>
+                        {{/if}}
+                    </div>
+                {{/if}}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Information Card -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-info">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i> Managing Chapters
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-book text-success"></i> Adding Chapters</h6>
+                        <ul class="small">
+                            <li>Select a subject from your registered subjects</li>
+                            <li>Enter the chapter name (e.g., "Chapter 1: Introduction")</li>
+                            <li>Click "Add Chapter" to save</li>
+                            <li>You can also add chapters from each subject's expanded section</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-list text-primary"></i> Organizing Content</h6>
+                        <ul class="small">
+                            <li>Click on a subject to expand and see its chapters</li>
+                            <li>Chapters are automatically numbered sequentially</li>
+                            <li>Delete chapters using the trash icon</li>
+                            <li>Use chapters to organize quizzes and assignments</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Form validation for adding chapters
+    const chapterForms = document.querySelectorAll('form[action^="/teacher/subjects"][method="POST"]');
+    chapterForms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            const subjectSelect = this.querySelector('select[name="subject_id"]');
+            const unitName = this.querySelector('input[name="unit_name"]');
+            
+            if (subjectSelect && !subjectSelect.value) {
+                e.preventDefault();
+                alert('Please select a subject');
+                return;
+            }
+            
+            if (unitName && !unitName.value.trim()) {
+                e.preventDefault();
+                alert('Please enter a chapter name');
+                return;
+            }
+            
+            // Show loading state
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Adding...';
+        });
+    });
+    
+    // Initialize accordions
+    const accordions = document.querySelectorAll('.accordion-collapse');
+    accordions.forEach(accordion => {
+        accordion.addEventListener('shown.bs.collapse', function() {
+            // Optional: do something when accordion opens
+        });
+    });
+});
+</script>

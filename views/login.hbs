@@ -131,13 +131,11 @@
 <script>
 // Load teachers for student login dropdown
 document.addEventListener('DOMContentLoaded', function() {
-    // You can pre-populate with a default level or let users select
-    // For now, we'll load all approved teachers
     loadAllTeachers();
 });
 
 function loadAllTeachers() {
-    fetch('/api/teachers/1') // This would need to be updated to load all teachers
+    fetch('/api/teachers/all')
         .then(response => response.json())
         .then(data => {
             const select = document.getElementById('studentTeacher');

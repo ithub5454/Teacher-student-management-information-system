@@ -29,6 +29,39 @@ router.get('/login', (req, res) => {
     res.render('teacher/login');
 });
 
+// Teacher login POST
+router.post('/login', (req, res) => {
+    const { phone, password } = req.body;
+    
+    if (!phone || !password) {
+        return res.render('teacher/login', { error: 'Phone and password are required' });
+    }
+    
+    db.get('SELECT * FROM teachers WHERE phone = ?', [phone], (err, teacher) => {
+        if (err) {
+            return res.render('teacher/login', { error: 'Database error' });
+        }
+        
+        if (!teacher) {
+            return res.render('teacher/login', { error: 'Invalid phone or password' });
+        }
+        
+        if (!teacher.approved) {
+            return res.render('teacher/login', { error: 'Your account is not approved yet. Please contact administrator.' });
+        }
+        
+        const validPassword = bcrypt.compareSync(password, teacher.password);
+        
+        if (!validPassword) {
+            return res.render('teacher/login', { error: 'Invalid phone or password' });
+        }
+        
+        req.session.user = teacher;
+        req.session.userType = 'teacher';
+        res.redirect('/teacher/dashboard');
+    });
+});
+
 // Teacher dashboard
 router.get('/dashboard', isTeacher, (req, res) => {
     const teacherId = req.session.user.id;
@@ -130,12 +163,26 @@ router.get('/quizzes', isTeacher, (req, res) => {
             return res.render('teacher/quizzes', { error: 'Error loading quizzes' });
         }
         
-        db.all('SELECT * FROM levels ORDER BY level_name', (err, levels) => {
+        // Get only the levels assigned to this teacher
+        db.all(`
+            SELECT DISTINCT l.* 
+            FROM teacher_subjects ts
+            JOIN levels l ON ts.level_id = l.id
+            WHERE ts.teacher_id = ?
+            ORDER BY l.level_name
+        `, [teacherId], (err, levels) => {
             if (err) {
                 return res.render('teacher/quizzes', { quizzes: [], levels: [] });
             }
             
-            db.all('SELECT * FROM subjects ORDER BY subject_name', (err, subjects) => {
+            // Get only the subjects assigned to this teacher
+            db.all(`
+                SELECT DISTINCT s.* 
+                FROM teacher_subjects ts
+                JOIN subjects s ON ts.subject_id = s.id
+                WHERE ts.teacher_id = ?
+                ORDER BY s.subject_name
+            `, [teacherId], (err, subjects) => {
                 if (err) {
                     return res.render('teacher/quizzes', { quizzes, levels, subjects: [] });
                 }
@@ -655,6 +702,232 @@ router.post('/results/filter', isTeacher, (req, res) => {
             }
             
             res.render('teacher/results', { results, quizzes, selectedQuiz: quiz_id });
+        });
+    });
+});
+
+// Manage subjects with chapters (units)
+router.get('/subjects', isTeacher, (req, res) => {
+    const teacherId = req.session.user.id;
+    
+    // Get teacher's registered subjects with their levels
+    db.all(`
+        SELECT ts.id as ts_id, s.*, l.level_name,
+               (SELECT COUNT(*) FROM units WHERE subject_id = s.id) as unit_count
+        FROM teacher_subjects ts
+        JOIN subjects s ON ts.subject_id = s.id
+        JOIN levels l ON ts.level_id = l.id
+        WHERE ts.teacher_id = ?
+        ORDER BY l.level_name, s.subject_name
+    `, [teacherId], (err, subjects) => {
+        if (err) {
+            return res.render('teacher/subjects', { error: 'Error loading subjects', subjects: [] });
+        }
+        
+        // Get units for each subject
+        db.all('SELECT * FROM units ORDER BY unit_number', (err, units) => {
+            if (err) {
+                return res.render('teacher/subjects', { subjects, units: [] });
+            }
+            
+            // Group units by subject
+            const unitsBySubject = {};
+            units.forEach(unit => {
+                if (!unitsBySubject[unit.subject_id]) {
+                    unitsBySubject[unit.subject_id] = [];
+                }
+                unitsBySubject[unit.subject_id].push(unit);
+            });
+            
+            // Add units to subjects
+            subjects.forEach(subject => {
+                subject.units = unitsBySubject[subject.id] || [];
+            });
+            
+            // Get teacher's levels for adding new chapters
+            db.all(`
+                SELECT DISTINCT l.* 
+                FROM teacher_subjects ts
+                JOIN levels l ON ts.level_id = l.id
+                WHERE ts.teacher_id = ?
+                ORDER BY l.level_name
+            `, [teacherId], (err, levels) => {
+                res.render('teacher/subjects', { subjects, unitsBySubject, levels: levels || [] });
+            });
+        });
+    });
+});
+
+// Add a new chapter to a subject OR create a new subject with chapters
+router.post('/subjects', isTeacher, (req, res) => {
+    const teacherId = req.session.user.id;
+    const { level_id, subject_id, subject_name, unit_name, unit_names } = req.body;
+    
+    // Check if we're adding a chapter to an existing subject
+    if (subject_id && unit_name) {
+        // Get next unit number
+        db.get('SELECT MAX(unit_number) as max_num FROM units WHERE subject_id = ?', [subject_id], (err, result) => {
+            const nextNumber = result && result.max_num ? result.max_num + 1 : 1;
+            
+            db.run('INSERT INTO units (subject_id, unit_name, unit_number) VALUES (?, ?, ?)',
+                [subject_id, unit_name.trim(), nextNumber], (err) => {
+                if (err) {
+                    console.error('Error adding chapter:', err);
+                    return res.redirect('/teacher/subjects');
+                }
+                
+                res.redirect('/teacher/subjects');
+            });
+        });
+        return;
+    }
+    
+    // Check if we're creating a new subject with chapters
+    if (!level_id || (!subject_id && !subject_name)) {
+        return res.redirect('/teacher/subjects');
+    }
+    
+    // If subject_name is provided, create a new subject
+    if (subject_name) {
+        // Check if subject already exists for this level
+        db.get('SELECT * FROM subjects WHERE level_id = ? AND subject_name = ?', 
+            [level_id, subject_name], (err, existing) => {
+            if (err) {
+                return res.redirect('/teacher/subjects');
+            }
+            
+            if (existing) {
+                // Subject exists, just add the chapter
+                const unitToAdd = unit_name || (unit_names && unit_names[0]);
+                if (unitToAdd) {
+                    db.get('SELECT MAX(unit_number) as max_num FROM units WHERE subject_id = ?', [existing.id], (err, result) => {
+                        const nextNumber = result && result.max_num ? result.max_num + 1 : 1;
+                        db.run('INSERT INTO units (subject_id, unit_name, unit_number) VALUES (?, ?, ?)',
+                            [existing.id, unitToAdd.trim(), nextNumber], (err) => {
+                            res.redirect('/teacher/subjects');
+                        });
+                    });
+                } else {
+                    res.redirect('/teacher/subjects');
+                }
+                return;
+            }
+            
+            // Create the subject
+            db.run('INSERT INTO subjects (level_id, subject_name) VALUES (?, ?)',
+                [level_id, subject_name], function(err) {
+                if (err) {
+                    return res.redirect('/teacher/subjects');
+                }
+                
+                const subjectId = this.lastID;
+                
+                // Add chapters if provided
+                if (unit_names) {
+                    const unitArray = Array.isArray(unit_names) ? unit_names : [unit_names];
+                    let unitNumber = 1;
+                    
+                    unitArray.forEach(uName => {
+                        if (uName && uName.trim()) {
+                            db.run('INSERT INTO units (subject_id, unit_name, unit_number) VALUES (?, ?, ?)',
+                                [subjectId, uName.trim(), unitNumber]);
+                            unitNumber++;
+                        }
+                    });
+                }
+                
+                res.redirect('/teacher/subjects');
+            });
+        });
+    }
+});
+
+// View a specific subject with its chapters
+router.get('/subjects/:id', isTeacher, (req, res) => {
+    const subjectId = req.params.id;
+    const teacherId = req.session.user.id;
+    
+    db.get(`
+        SELECT s.*, l.level_name 
+        FROM subjects s 
+        JOIN levels l ON s.level_id = l.id 
+        WHERE s.id = ?
+    `, [subjectId], (err, subject) => {
+        if (err || !subject) {
+            return res.redirect('/teacher/subjects');
+        }
+        
+        db.all('SELECT * FROM units WHERE subject_id = ? ORDER BY unit_number', [subjectId], (err, units) => {
+            res.render('teacher/subject-detail', { subject, units: units || [] });
+        });
+    });
+});
+
+// Add a chapter to a subject
+router.post('/subjects/:id/units', isTeacher, (req, res) => {
+    const subjectId = req.params.id;
+    const { unit_name } = req.body;
+    
+    if (!unit_name || !unit_name.trim()) {
+        return res.redirect(`/teacher/subjects/${subjectId}`);
+    }
+    
+    // Get next unit number
+    db.get('SELECT MAX(unit_number) as max_num FROM units WHERE subject_id = ?', [subjectId], (err, result) => {
+        const nextNumber = result && result.max_num ? result.max_num + 1 : 1;
+        
+        db.run('INSERT INTO units (subject_id, unit_name, unit_number) VALUES (?, ?, ?)',
+            [subjectId, unit_name.trim(), nextNumber], (err) => {
+            if (err) {
+                return res.redirect(`/teacher/subjects/${subjectId}`);
+            }
+            
+            res.redirect(`/teacher/subjects/${subjectId}`);
+        });
+    });
+});
+
+// Update a chapter
+router.post('/units/:id', isTeacher, (req, res) => {
+    const unitId = req.params.id;
+    const { unit_name } = req.body;
+    
+    if (!unit_name || !unit_name.trim()) {
+        return res.redirect('/teacher/subjects');
+    }
+    
+    db.run('UPDATE units SET unit_name = ? WHERE id = ?', [unit_name.trim(), unitId], (err) => {
+        if (err) {
+            return res.redirect('/teacher/subjects');
+        }
+        
+        // Get the subject_id to redirect back
+        db.get('SELECT subject_id FROM units WHERE id = ?', [unitId], (err, unit) => {
+            if (unit) {
+                res.redirect(`/teacher/subjects/${unit.subject_id}`);
+            } else {
+                res.redirect('/teacher/subjects');
+            }
+        });
+    });
+});
+
+// Delete a chapter
+router.post('/units/:id/delete', isTeacher, (req, res) => {
+    const unitId = req.params.id;
+    
+    // Get the subject_id first
+    db.get('SELECT subject_id FROM units WHERE id = ?', [unitId], (err, unit) => {
+        if (err || !unit) {
+            return res.redirect('/teacher/subjects');
+        }
+        
+        db.run('DELETE FROM units WHERE id = ?', [unitId], (err) => {
+            if (err) {
+                return res.redirect('/teacher/subjects');
+            }
+            
+            res.redirect(`/teacher/subjects/${unit.subject_id}`);
         });
     });
 });

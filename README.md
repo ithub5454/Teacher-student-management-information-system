@@ -164,6 +164,7 @@ tsmis/
 - `POST /login/student` - Student login
 - `GET /api/levels` - Get all levels
 - `GET /api/subjects/:levelId` - Get subjects for a level
+- `GET /api/teachers/all` - Get all approved teachers
 - `GET /api/teachers/:levelId` - Get teachers for a level
 
 ### Admin Routes
@@ -185,6 +186,10 @@ tsmis/
 ### Teacher Routes
 - `GET /teacher/login` - Teacher login page
 - `GET /teacher/dashboard` - Teacher dashboard
+- `GET /teacher/subjects` - Manage subjects and chapters
+- `GET /teacher/subjects/:id` - View subject details
+- `POST /teacher/subjects` - Add subject or chapter
+- `POST /teacher/subjects/:id/units` - Add chapter to subject
 - `GET /teacher/students` - Manage students
 - `POST /teacher/students/:id/approve` - Approve student
 - `POST /teacher/students/:id/reject` - Reject student

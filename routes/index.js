@@ -9,9 +9,15 @@ const db = new sqlite3.Database('./tsmis.db');
 
 // Home page
 router.get('/', (req, res) => {
-    // Redirect admin to dashboard
+    // Redirect authenticated users to their respective dashboards
     if (req.session.userType === 'admin') {
         return res.redirect('/admin/dashboard');
+    }
+    if (req.session.userType === 'teacher') {
+        return res.redirect('/teacher/dashboard');
+    }
+    if (req.session.userType === 'student') {
+        return res.redirect('/student/dashboard');
     }
 
     // Get some statistics for homepage
@@ -240,7 +246,18 @@ router.get('/logout', (req, res) => {
     res.redirect('/');
 });
 
-// Get teachers for dropdown (AJAX)
+// Get all approved teachers (AJAX)
+router.get('/api/teachers/all', (req, res) => {
+    db.all('SELECT * FROM teachers WHERE approved = 1 ORDER BY name', (err, teachers) => {
+        if (err) {
+            return res.status(500).json({ error: 'Database error' });
+        }
+        
+        res.json(teachers);
+    });
+});
+
+// Get teachers for a specific level (AJAX)
 router.get('/api/teachers/:levelId', (req, res) => {
     const levelId = req.params.levelId;
     
